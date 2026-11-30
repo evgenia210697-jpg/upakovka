@@ -1,6 +1,5 @@
 const byId = (id) => document.getElementById(id);
 const icon = (name) => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
-const key = 'upakovka.project.v1';
 const currency = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0 });
 const number = new Intl.NumberFormat('ru-RU');
 const money = (value) => currency.format(value);
@@ -17,26 +16,18 @@ const demo = {
   ],
 };
 
-function load() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(key));
-    if (stored && Array.isArray(stored.items) && Array.isArray(stored.workers)) return stored;
-  } catch {
-    // A fresh project still works if storage is unavailable.
-  }
-  return demo;
-}
-
-const state = load();
-const tabs = ['gift', 'plan', 'team'];
+let currentId = loadProjects(demo);
+let state = projects.get(currentId);
+const tabs = ['gift', 'pack', 'plan', 'team'];
 let active = 'gift';
 
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify(state));
+    localStorage.setItem(projectPrefix + currentId, JSON.stringify(state));
+    localStorage.setItem(activeKey, currentId);
     byId('save').innerHTML = `${icon('check')} Сохранено на устройстве`;
   } catch {
-    byId('save').textContent = 'Автосохранение недоступно';
+    byId('save').textContent = 'Сохраните копию в файл';
   }
 }
 
@@ -50,7 +41,8 @@ function setTab(tab) {
   });
   for (const name of tabs) byId(`${name}-panel`).hidden = name !== active;
   const next = byId('next');
-  next.innerHTML = active === 'gift' ? `К плану сборки ${icon('arrow')}`
+  next.innerHTML = active === 'gift' ? `К упаковке ${icon('arrow')}`
+    : active === 'pack' ? `К плану сборки ${icon('arrow')}`
     : active === 'plan' ? `К расчёту зарплаты ${icon('arrow')}` : `К составу подарка ${icon('arrow')}`;
 }
 
@@ -122,6 +114,15 @@ function renderItems() {
         save();
       }),
     );
+    const labels = ['Компонент', 'Количество', 'Цена за шт., ₽'];
+    row.querySelectorAll('input').forEach((input, i) => {
+      const label = document.createElement('label');
+      label.className = 'component-field';
+      const caption = document.createElement('span');
+      caption.textContent = labels[i];
+      input.replaceWith(label);
+      label.append(caption, input);
+    });
     list.append(row);
   });
 }
@@ -180,7 +181,7 @@ function payFor(person) {
 }
 
 function update() {
-  let unit = 0;
+  let unit = packagingTotal();
   state.items.forEach((component, index) => {
     const subtotal = round(component.count * component.price);
     unit += subtotal;
@@ -220,8 +221,22 @@ function update() {
     : 'Укажите дневной темп хотя бы одного упаковщика. Нулевой темп исключает участника из расчёта срока.';
 }
 
-byId('project').replaceWith(inputFor(state, 'project', { placeholder: 'Например, Уютный вечер' }));
-byId('quantity').replaceWith(inputFor(state, 'quantity', { min: 0 }));
+function renderProject() {
+  const name = inputFor(state, 'project', { placeholder: 'Название проекта' }, () => {
+    byId('projects').selectedOptions[0].textContent = state.project.trim() || 'Без названия';
+    update();
+  });
+  name.id = 'project';
+  byId('project').replaceWith(name);
+  const batch = inputFor(state, 'quantity', { min: 0 });
+  batch.id = 'quantity';
+  byId('quantity').replaceWith(batch);
+  renderItems();
+  renderWorkers();
+  renderPlanWorkers();
+  renderPackaging();
+  update();
+}
 document.querySelectorAll('[data-tab]').forEach((button) =>
   button.addEventListener('click', () => setTab(button.dataset.tab)));
 byId('next').addEventListener('click', () => {
@@ -244,9 +259,6 @@ byId('add-worker').addEventListener('click', () => {
   save();
   byId('workers').lastElementChild.querySelector('input').focus();
 });
-renderItems();
-renderWorkers();
-renderPlanWorkers();
-setTab(active);
-update();
-save();
+bindProjects();
+bindPackaging();
+openProject(currentId);

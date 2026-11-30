@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f8f7fa">
-<title>Упаковка — конструктор подарков</title>
+<meta name="theme-color" content="#f7f9f3">
+<title>Конструктор подарков (Расчёт стоимости, процессов сборки и оплаты труда)</title>
 <link rel="stylesheet" href="style.css">
+<script defer src="packaging.js"></script>
+<script defer src="projects.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -21,14 +23,20 @@
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
 <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
 </defs></svg>
-<header class="top"><div class="wrap top-inner"><a class="brand" href="#"><span class="brand-icon"><svg><use href="#gift"/></svg></span>Упаковка<span class="brand-dot">.</span></a><span class="save" id="save"><svg><use href="#check"/></svg> Сохранено на устройстве</span></div></header>
+<header class="top"><div class="wrap top-inner"><a class="brand" href="#"><span class="brand-icon"><svg><use href="#gift"/></svg></span>Конструктор подарков</a><span class="save" id="save"><svg><use href="#check"/></svg> Сохранено на устройстве</span></div></header>
 <main class="wrap">
 <section class="hero">
-<div class="hero-copy"><div class="eyebrow"><svg><use href="#gift"/></svg> МАСТЕРСКАЯ ПОДАРКОВ</div><h1>Конструктор подарков</h1><p>Соберите подарок, спланируйте партию и рассчитайте<br class="desktop"> оплату команды в одном месте.</p></div>
+<div class="hero-copy"><h1>Конструктор подарков</h1><p>Расчёт стоимости, процессов сборки и оплаты труда</p></div>
 <div class="art" aria-hidden="true"><span class="spark one">✦</span><span class="spark two">✧</span><span class="spark three">✦</span><span class="spark four">✧</span><div class="gift"><div class="bow"><i></i><i></i></div><div class="lid"></div><div class="gift-body"></div></div><div class="gift small"><div class="bow"><i></i><i></i></div><div class="lid"></div><div class="gift-body"></div></div></div>
+</section>
+<section class="projects card" aria-label="Мои проекты">
+<label class="field">Мои проекты<select id="projects"></select></label>
+<button class="outline" id="new-project">Новый проект</button>
+<details><summary>Резервная копия</summary><p>Проекты автоматически сохраняются в этом браузере. Скачайте файл проекта для хранения или переноса на другое устройство.</p><button class="outline" id="export">Скачать проект</button> <button class="outline" id="import">Открыть из файла</button><input type="file" accept=".json,application/json" id="file" hidden></details>
 </section>
 <nav class="tabs" aria-label="Разделы калькулятора">
 <button data-tab="gift" aria-controls="gift-panel"><svg><use href="#box"/></svg>Состав подарка</button>
+<button data-tab="pack" aria-controls="pack-panel"><svg><use href="#gift"/></svg>Упаковка</button>
 <button data-tab="plan" aria-controls="plan-panel"><svg><use href="#calendar"/></svg>План сборки</button>
 <button data-tab="team" aria-controls="team-panel"><svg><use href="#people"/></svg>Зарплата и бонусы</button>
 </nav>
@@ -40,6 +48,13 @@
 <div class="items-head item-grid" aria-hidden="true"><span>Компонент</span><span>Кол-во</span><span>Цена за шт., ₽</span><span>Сумма</span><span></span></div>
 <div id="items"></div>
 <button class="outline" id="add-item"><svg><use href="#plus"/></svg>Добавить компонент</button>
+</section>
+<section class="card" id="pack-panel" hidden>
+<div class="section-head"><span class="tile purple"><svg><use href="#gift"/></svg></span><div><h2>Упаковочные материалы</h2><p>Укажите размеры одной коробки и добавьте материалы для расчёта.</p></div></div>
+<div id="dimensions" class="dimensions"></div>
+<p class="hint">Расход ориентировочный. Запас учитывает нахлёст и обрезки. Учитывайте каждый материал один раз — здесь или в составе подарка.</p>
+<div id="pack-lines"></div>
+<label class="field">Материал<select id="material"></select></label><button id="add-material" class="outline">Добавить материал</button>
 </section>
 <section class="card" id="plan-panel" hidden>
 <div class="section-head"><span class="tile purple"><svg><use href="#calendar"/></svg></span><div><h2>План сборки</h2><p>Оцените срок партии по темпу каждого упаковщика.</p></div></div>
@@ -63,9 +78,10 @@
 <section class="card summary">
 <div class="section-head"><span class="tile purple"><svg><use href="#wallet"/></svg></span><div><h2>Итого по партии</h2><p id="summary-project"></p></div></div>
 <dl>
-<div><dt>Комплектующие на подарок</dt><dd id="unit"></dd></div>
+<div><dt>Материалы на подарок</dt><dd id="unit"></dd></div>
+<div><dt>В том числе упаковка по размерам</dt><dd id="pack-cost"></dd></div>
 <div><dt>Размер партии</dt><dd id="batch"></dd></div>
-<div><dt>Комплектующие на партию</dt><dd id="materials"></dd></div>
+<div><dt>Материалы на партию</dt><dd id="materials"></dd></div>
 <div><dt>Срок сборки</dt><dd id="days"></dd></div>
 <div><dt>Оплата команды по факту</dt><dd id="pay"></dd></div>
 </dl>
