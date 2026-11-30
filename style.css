@@ -77,3 +77,6 @@ select{font:inherit;color:inherit;background:white;border:1px solid var(--line);
   .material-picker{grid-template-columns:1fr;gap:4px}.material-picker button{justify-self:start}
   .fold summary{min-height:44px;display:list-item;align-content:center}
 }
+#cloud-panel{max-width:32rem;align-self:center}
+#cloud-panel button[hidden]{display:none}
+#cloud-message:empty{display:none}

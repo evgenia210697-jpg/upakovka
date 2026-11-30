@@ -16,6 +16,7 @@ function save() {
     localStorage.setItem(projectPrefix + currentId, JSON.stringify(state));
     localStorage.setItem(activeKey, currentId);
     byId('save').innerHTML = `${icon('check')} Сохранено на устройстве`;
+    scheduleCloudSync();
   } catch {
     byId('save').textContent = 'Сохраните копию в файл';
   }
@@ -286,3 +287,4 @@ bindProjects();
 bindPackaging();
 bindWorkshop();
 openProject(currentId);
+bindCloud();

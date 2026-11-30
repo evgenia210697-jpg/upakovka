@@ -10,6 +10,7 @@
 <script defer src="packaging.js"></script>
 <script defer src="workshop.js"></script>
 <script defer src="projects.js"></script>
+<script defer src="sync.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -32,6 +33,13 @@
 <section class="projects" aria-label="Мои проекты">
 <label class="field">Мои проекты<select id="projects"></select></label>
 <button class="outline" id="new-project">Новый проект</button>
+<details id="cloud-panel"><summary>На всех устройствах</summary>
+<p>Войдите в один аккаунт Puter на компьютере и телефоне. При подключении все проекты этого браузера, включая расчёты оплаты, сохранятся в вашем личном облаке.</p>
+<p id="cloud-message" role="status"></p>
+<button type="button" class="outline" id="cloud-connect">Войти и объединить проекты</button>
+<button type="button" class="outline" id="cloud-refresh" hidden>Обновить сейчас</button>
+<button type="button" class="outline" id="cloud-pause" hidden>Отключить на устройстве</button>
+</details>
 <details><summary>Файлы проектов</summary><p>Скачайте копию, чтобы перенести проект на другое устройство.</p><button class="outline" id="export">Скачать проект</button> <button class="outline" id="import">Открыть из файла</button><input type="file" accept=".json,application/json" id="file" hidden></details>
 </section>
 <nav class="tabs" aria-label="Этапы заказа">
