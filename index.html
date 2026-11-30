@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f7fa">
+<title>Упаковка — конструктор подарков</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="gift" viewBox="0 0 24 24"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13m0-13H8.5A2.5 2.5 0 1 1 11 5.5L12 8Zm0 0h3.5A2.5 2.5 0 1 0 13 5.5L12 8Z"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 5a3 3 0 0 1 0 6m3 3a4 4 0 0 1 3 4v2"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-5a2.5 2.5 0 0 0 0 5h5m-4.5-2.5h.01"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18m-2 0-1 14H6L5 6m4 0V3h6v3m-5 4v6m4-6v6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+</defs></svg>
+<header class="top"><div class="wrap top-inner"><a class="brand" href="#"><span class="brand-icon"><svg><use href="#gift"/></svg></span>Упаковка<span class="brand-dot">.</span></a><span class="save" id="save"><svg><use href="#check"/></svg> Сохранено на устройстве</span></div></header>
+<main class="wrap">
+<section class="hero">
+<div class="hero-copy"><div class="eyebrow"><svg><use href="#gift"/></svg> МАСТЕРСКАЯ ПОДАРКОВ</div><h1>Конструктор подарков</h1><p>Соберите подарок, спланируйте партию и рассчитайте<br class="desktop"> оплату команды в одном месте.</p></div>
+<div class="art" aria-hidden="true"><span class="spark one">✦</span><span class="spark two">✧</span><span class="spark three">✦</span><span class="spark four">✧</span><div class="gift"><div class="bow"><i></i><i></i></div><div class="lid"></div><div class="gift-body"></div></div><div class="gift small"><div class="bow"><i></i><i></i></div><div class="lid"></div><div class="gift-body"></div></div></div>
+</section>
+<nav class="tabs" aria-label="Разделы калькулятора">
+<button data-tab="gift" aria-controls="gift-panel"><svg><use href="#box"/></svg>Состав подарка</button>
+<button data-tab="plan" aria-controls="plan-panel"><svg><use href="#calendar"/></svg>План сборки</button>
+<button data-tab="team" aria-controls="team-panel"><svg><use href="#people"/></svg>Зарплата и бонусы</button>
+</nav>
+<div class="layout">
+<div>
+<section class="card" id="gift-panel">
+<div class="section-head"><span class="tile purple"><svg><use href="#box"/></svg></span><div><h2>Состав подарка</h2><p>Добавьте всё, что входит в один набор, включая упаковку.</p></div></div>
+<label class="field project">Название набора<input id="project" maxlength="100" placeholder="Например, Уютный вечер"></label>
+<div class="items-head item-grid" aria-hidden="true"><span>Компонент</span><span>Кол-во</span><span>Цена за шт., ₽</span><span>Сумма</span><span></span></div>
+<div id="items"></div>
+<button class="outline" id="add-item"><svg><use href="#plus"/></svg>Добавить компонент</button>
+</section>
+<section class="card" id="plan-panel" hidden>
+<div class="section-head"><span class="tile purple"><svg><use href="#calendar"/></svg></span><div><h2>План сборки</h2><p>Оцените срок партии по темпу каждого упаковщика.</p></div></div>
+<label class="field project">Размер партии, шт.<input id="quantity" type="number" min="0" step="1"></label>
+<div class="progress-card">
+<div><label for="batch-progress">Готовность партии</label><strong id="progress-count"></strong></div>
+<progress id="batch-progress" value="0" max="1"></progress>
+<p id="progress-note"></p>
+</div>
+<div id="plan-workers"></div>
+<div class="hint" id="plan-note"></div>
+</section>
+<section class="card" id="team-panel" hidden>
+<div class="section-head"><span class="tile purple"><svg><use href="#people"/></svg></span><div><h2>Зарплата и бонусы</h2><p>Укажите план, фактическую выработку и условия оплаты для каждого.</p></div></div>
+<p class="hint team-hint">Оплата начисляется за принятые подарки. Бонус за перевыполнение — за каждую принятую штуку сверх плана. Надбавка за качество начисляется на базовую оплату при достижении указанной доли приёмки.</p>
+<div id="workers"></div>
+<button class="outline" id="add-worker"><svg><use href="#plus"/></svg>Добавить упаковщика</button>
+</section>
+</div>
+<aside>
+<section class="card summary">
+<div class="section-head"><span class="tile purple"><svg><use href="#wallet"/></svg></span><div><h2>Итого по партии</h2><p id="summary-project"></p></div></div>
+<dl>
+<div><dt>Комплектующие на подарок</dt><dd id="unit"></dd></div>
+<div><dt>Размер партии</dt><dd id="batch"></dd></div>
+<div><dt>Комплектующие на партию</dt><dd id="materials"></dd></div>
+<div><dt>Срок сборки</dt><dd id="days"></dd></div>
+<div><dt>Оплата команды по факту</dt><dd id="pay"></dd></div>
+</dl>
+<div class="total"><span>Расходы по расчёту</span><strong id="total"></strong></div>
+<button class="primary" id="next">К плану сборки <svg><use href="#arrow"/></svg></button>
+</section>
+<div class="hint sidebar-hint"><svg><use href="#info"/></svg><span>Сумма включает материалы на всю партию и оплату по введённой выработке. Для предварительной оценки можно указать ожидаемый выпуск.</span></div>
+</aside>
+</div>
+</main>
+</body>
+</html>
