@@ -36,6 +36,8 @@ function shippingEstimate(box, ship, quantity) {
 function renderShipping() {
   const container = byId('shipping-fields');
   container.replaceChildren();
+  const film = byId('film-fields');
+  film.replaceChildren();
   const ship = state.shipping;
   byId('shipping-toggle').textContent = ship ? 'Исключить транспортную упаковку' : 'Рассчитать транспортную упаковку';
   byId('shipping-body').hidden = !ship;
@@ -47,7 +49,7 @@ function renderShipping() {
     ['overlap','Нахлёст на отрез, мм'], ['reserve','Запас отрезов, %'],
     ['giftPrice','Цена подарочной коробки, ₽'], ['cartonPrice','Цена транспортного короба, ₽'],
     ['rollPrice','Цена целого рулона, ₽']
-  ]) container.append(numericField(ship, key, label, key === 'turns' ? { min: 1, step: 1 } : {}));
+  ]) film.append(numericField(ship, key, label, key === 'turns' ? { min: 1, step: 1 } : {}));
 }
 
 function shippingLines(s) {
@@ -91,7 +93,6 @@ function renderSchedule() {
   const plan = state.schedule;
   byId('stage-mode').checked = plan.enabled;
   byId('stage-body').hidden = !plan.enabled;
-  byId('plan-workers').hidden = plan.enabled;
   byId('shift-fields').replaceChildren(
     numericField(plan,'hours','Длительность смены, ч', { max: 24 }),
     numericField(plan,'pause','Перерывы за смену, мин'),
@@ -152,6 +153,7 @@ function bindWorkshop() {
   };
   byId('stage-mode').onchange = event => {
     state.schedule.enabled = event.target.checked;
+    renderWorkers();
     renderSchedule(); update(); save();
   };
   byId('add-stage').onclick = () => {

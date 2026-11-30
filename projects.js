@@ -32,7 +32,11 @@ function validatedProject(data) {
     schedule, shipping: data.shipping ?? null, savedShipping: data.savedShipping ?? null };
 }
 
-function loadProjects(example) {
+function newProject(name) {
+  return validatedProject({ project: name, quantity: 1, items: [], workers: [] });
+}
+
+function loadProjects() {
   let selected;
   try {
     selected = localStorage.getItem(activeKey);
@@ -47,7 +51,7 @@ function loadProjects(example) {
       if (old) projects.set(crypto.randomUUID(), validatedProject(JSON.parse(old)));
     }
   } catch { /* In private mode the current session can still export a copy. */ }
-  if (!projects.size) projects.set(crypto.randomUUID(), validatedProject(example));
+  if (!projects.size) projects.set(crypto.randomUUID(), newProject('Мой заказ'));
   return projects.has(selected) ? selected : projects.keys().next().value;
 }
 
@@ -73,7 +77,7 @@ function bindProjects() {
     const name = prompt('Название нового проекта', 'Новый проект');
     if (!name?.trim()) return;
     const id = crypto.randomUUID();
-    projects.set(id, { project: name.trim(), quantity: 1, items: [], workers: [], box: newBox(), schedule: defaultSchedule() });
+    projects.set(id, newProject(name.trim()));
     openProject(id);
   };
   byId('export').onclick = () => {

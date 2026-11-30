@@ -24,92 +24,77 @@
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
 <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
 </defs></svg>
-<header class="top"><div class="wrap top-inner"><a class="brand" href="#"><span class="brand-icon"><svg><use href="#gift"/></svg></span>Конструктор подарков</a><span class="save" id="save"><svg><use href="#check"/></svg> Сохранено на устройстве</span></div></header>
+<header class="top"><div class="wrap top-inner">
+<div class="identity"><span class="brand-icon"><svg><use href="#gift"/></svg></span><div><h1>Конструктор подарков</h1><p>Расчёт стоимости, процессов сборки и оплаты труда</p></div></div>
+<span class="save" id="save"></span></div></header>
 <main class="wrap">
-<section class="hero">
-<div class="hero-copy"><h1>Конструктор подарков</h1><p>Расчёт стоимости, процессов сборки и оплаты труда</p></div>
-<div class="art" aria-hidden="true"><span class="spark one">✦</span><span class="spark two">✧</span><span class="spark three">✦</span><span class="spark four">✧</span><div class="gift"><div class="bow"><i></i><i></i></div><div class="lid"></div><div class="gift-body"></div></div><div class="gift small"><div class="bow"><i></i><i></i></div><div class="lid"></div><div class="gift-body"></div></div></div>
-</section>
-<section class="projects card" aria-label="Мои проекты">
+<section class="projects" aria-label="Мои проекты">
 <label class="field">Мои проекты<select id="projects"></select></label>
 <button class="outline" id="new-project">Новый проект</button>
-<details><summary>Резервная копия</summary><p>Проекты автоматически сохраняются в этом браузере. Скачайте файл проекта для хранения или переноса на другое устройство.</p><button class="outline" id="export">Скачать проект</button> <button class="outline" id="import">Открыть из файла</button><input type="file" accept=".json,application/json" id="file" hidden></details>
+<details><summary>Файлы проектов</summary><p>Скачайте копию, чтобы перенести проект на другое устройство.</p><button class="outline" id="export">Скачать проект</button> <button class="outline" id="import">Открыть из файла</button><input type="file" accept=".json,application/json" id="file" hidden></details>
 </section>
-<nav class="tabs" aria-label="Разделы калькулятора">
-<button data-tab="gift" aria-controls="gift-panel"><svg><use href="#box"/></svg>Состав подарка</button>
-<button data-tab="pack" aria-controls="pack-panel"><svg><use href="#gift"/></svg>Упаковка</button>
-<button data-tab="plan" aria-controls="plan-panel"><svg><use href="#calendar"/></svg>План сборки</button>
-<button data-tab="team" aria-controls="team-panel"><svg><use href="#people"/></svg>Зарплата и бонусы</button>
+<nav class="tabs" aria-label="Этапы заказа">
+<button data-tab="gift" aria-controls="gift-panel"><span>1</span>Заказ</button>
+<button data-tab="pack" aria-controls="pack-panel"><span>2</span>Упаковка</button>
+<button data-tab="team" aria-controls="team-panel"><span>3</span>Команда</button>
 </nav>
-<div class="layout">
-<div>
-<section class="card" id="gift-panel">
-<div class="section-head"><span class="tile purple"><svg><use href="#box"/></svg></span><div><h2>Состав подарка</h2><p>Добавьте всё, что входит в один набор, включая упаковку.</p></div></div>
-<label class="field project">Название набора<input id="project" maxlength="100" placeholder="Например, Уютный вечер"></label>
+<div class="layout"><div>
+<section class="card editor" id="gift-panel">
+<h2>Ваш заказ</h2>
+<div class="order-fields">
+<label class="field">Название проекта<input id="project"></label>
+<label class="field">Количество подарков, шт.<input id="quantity"></label>
+</div>
+<h3>Состав одного подарка</h3>
+<p class="muted">Укажите количество и цену каждой позиции на один набор.</p>
 <div class="items-head item-grid" aria-hidden="true"><span>Компонент</span><span>Кол-во</span><span>Цена за шт., ₽</span><span>Сумма</span><span></span></div>
 <div id="items"></div>
 <button class="outline" id="add-item"><svg><use href="#plus"/></svg>Добавить компонент</button>
 </section>
-<section class="card" id="pack-panel" hidden>
-<div class="section-head"><span class="tile purple"><svg><use href="#gift"/></svg></span><div><h2>Упаковочные материалы</h2><p>Укажите размеры одной коробки и добавьте материалы для расчёта.</p></div></div>
-<h3>Подарочная коробка · наружные размеры</h3><div id="dimensions" class="dimensions"></div>
-<p class="hint">Расход ориентировочный. Запас учитывает нахлёст и обрезки. Учитывайте каждый материал один раз — здесь или в составе подарка.</p>
-<section class="workshop">
-<h3>Транспортный короб и раскрой плёнки</h3>
-<p>Сравните коробки по размеру и узнайте, сколько целых рулонов купить на партию.</p>
+<section class="card editor" id="pack-panel" hidden>
+<h2>Упаковка одного подарка</h2>
+<p class="muted">Укажите наружные размеры подарочной коробки. Для упаковки с фиксированной ценой достаточно одной позиции в составе заказа.</p>
+<div id="dimensions" class="dimensions"></div>
+<h3>Материалы по размерам</h3><div id="pack-lines"></div>
+<div class="material-picker"><label class="field">Материал<select id="material"></select></label><button id="add-material" class="outline">Добавить материал</button></div>
+<section class="subsection">
+<h3>Транспортная упаковка</h3>
+<p class="muted">Для отправки в коробе рассчитайте его размер и закупку целых рулонов плёнки.</p>
 <button class="outline" id="shipping-toggle"></button>
 <div id="shipping-body" hidden>
-<button class="outline" id="use-dimensions">Подставить размеры из примера №18947</button>
-<p>В примере подарок 355 × 255 × 100 мм, короб №18947 (П-32, 6 мм) внутри 380 × 280 × 120 мм. Для плёнки с пузырьком 10 мм укажите фактическую толщину за один оборот.</p>
+<button class="outline" id="use-dimensions">Подставить размеры короба №18947 и подарка</button>
 <div id="shipping-fields" class="worker-fields"></div>
-<p>Отрез охватывает ширину и высоту подарка, ширина рулона идёт вдоль длины. Размеры транспортного короба вводите внутренние. Число слоёв в самой плёнке уже учтено в её толщине.</p>
-<dl id="shipping-results"></dl>
-<p>Цены добавляются в бюджет. Если коробка уже есть в составе подарка, оставьте её цену здесь равной нулю. При закупке рулонов отдельная строка пузырчатой плёнки по площади исключается из суммы.</p>
-</div></section>
-<h3>Дополнительные материалы</h3><div id="pack-lines"></div>
-<label class="field">Материал<select id="material"></select></label><button id="add-material" class="outline">Добавить материал</button>
-</section>
-<section class="card" id="plan-panel" hidden>
-<div class="section-head"><span class="tile purple"><svg><use href="#calendar"/></svg></span><div><h2>План сборки</h2><p>Оцените срок партии по темпу каждого упаковщика.</p></div></div>
-<label class="field project">Размер партии, шт.<input id="quantity" type="number" min="0" step="1"></label>
-<div class="progress-card">
-<div><label for="batch-progress">Готовность партии</label><strong id="progress-count"></strong></div>
-<progress id="batch-progress" value="0" max="1"></progress>
-<p id="progress-note"></p>
-</div>
-<section class="workshop">
-<label class="mode"><input id="stage-mode" type="checkbox">Рассчитать темп по операциям и смене</label>
-<div id="stage-body" hidden><p>Укажите время на один подарок. Расчёт предполагает, что каждый упаковщик выполняет все операции за смену. Состав команды задаётся в разделе зарплаты.</p><div id="stages"></div><button class="outline" id="add-stage">Добавить операцию</button><div class="worker-fields" id="shift-fields"></div><dl id="shift-results"></dl></div>
-</section><div id="plan-workers"></div>
-<div class="hint" id="plan-note"></div>
-</section>
-<section class="card" id="team-panel" hidden>
-<div class="section-head"><span class="tile purple"><svg><use href="#people"/></svg></span><div><h2>Зарплата и бонусы</h2><p>Укажите план, фактическую выработку и условия оплаты для каждого.</p></div></div>
-<p class="hint team-hint">Выберите базу оплаты каждого упаковщика: принятые подарки, отработанные часы или смены. Бонус за перевыполнение — за каждую принятую штуку сверх плана. Надбавка за качество начисляется на базовую оплату при достижении указанной доли приёмки.</p>
+<details class="fold"><summary>Плёнка, запас и цены закупки</summary>
+<div id="film-fields" class="worker-fields"></div><p class="muted">Плёнка из рулонов заменяет расчёт по площади. Если коробка уже включена в состав подарка, оставьте её цену здесь равной нулю.</p></details>
+<p id="shipping-short" class="worker-result"></p>
+<details class="fold"><summary>Раскрой и зазоры</summary><dl id="shipping-results"></dl></details>
+</div></section></section>
+<section class="card editor" id="team-panel" hidden>
+<h2>Команда и сборка</h2>
+<p class="muted">Темп упаковщика определяет срок заказа. Ставка и фактическая выработка определяют выплату.</p>
 <div id="workers"></div>
 <button class="outline" id="add-worker"><svg><use href="#plus"/></svg>Добавить упаковщика</button>
+<details class="fold" id="schedule-detail"><summary>Планирование по операциям</summary>
+<label class="mode"><input id="stage-mode" type="checkbox">Использовать время операций для расчёта срока</label>
+<div id="stage-body" hidden><p class="muted">Укажите время на один подарок. Каждый упаковщик выполняет все операции за смену.</p><div id="stages"></div><button class="outline" id="add-stage">Добавить операцию</button><div class="worker-fields" id="shift-fields"></div><dl id="shift-results"></dl></div>
+</details>
+<details class="fold"><summary>Ход сборки</summary><div class="progress-card">
+<div><label for="batch-progress">Принято подарков</label><strong id="progress-count"></strong></div>
+<progress id="batch-progress" value="0" max="1"></progress><p id="progress-note"></p></div></details>
 </section>
-</div>
-<aside>
-<section class="card summary">
-<div class="section-head"><span class="tile purple"><svg><use href="#wallet"/></svg></span><div><h2>Итого по партии</h2><p id="summary-project"></p></div></div>
-<dl>
+<button class="primary" id="next"></button></div>
+<aside class="card summary" id="summary" tabindex="-1">
+<h2>Итого по заказу</h2><p class="muted" id="summary-project"></p>
+<div class="total"><span>Всего за партию</span><strong id="total"></strong></div>
+<dl><div><dt>Материалы и упаковка</dt><dd id="materials"></dd></div>
+<div><dt>Оплата команды</dt><dd id="pay"></dd></div>
+<div><dt>Срок сборки</dt><dd id="days"></dd></div></dl>
+<details class="fold"><summary>Подробности расчёта</summary><dl>
+<div><dt>Подарков в заказе</dt><dd id="batch"></dd></div>
 <div><dt>Материалы на подарок</dt><dd id="unit"></dd></div>
-<div><dt>В том числе упаковка по размерам</dt><dd id="pack-cost"></dd></div>
-<div><dt>Размер партии</dt><dd id="batch"></dd></div>
-<div><dt>Материалы на партию</dt><dd id="materials"></dd></div>
-<div id="shipping-budget" hidden><dt>В том числе закупка коробок и рулонов</dt><dd id="shipping-cost"></dd></div>
-<div><dt>Срок сборки</dt><dd id="days"></dd></div>
-<div><dt>Оплата команды по факту</dt><dd id="pay"></dd></div>
-</dl>
-<dl><div><dt>Оплата труда на принятый подарок</dt><dd id="labor-unit"></dd></div></dl>
-<div class="total"><span>Расходы по расчёту</span><strong id="total"></strong></div>
-<button class="outline" id="csv">Скачать CSV</button> <button class="outline" id="print">Печать / PDF</button>
-<button class="primary" id="next">К плану сборки <svg><use href="#arrow"/></svg></button>
-</section>
-<div class="hint sidebar-hint"><svg><use href="#info"/></svg><span>Сумма включает материалы на всю партию и оплату по введённой выработке. Для предварительной оценки можно указать ожидаемый выпуск.</span></div>
-</aside>
-</div>
-</main><dl id="print-report"></dl>
-</body>
-</html>
+<div><dt>В том числе материалы по размерам</dt><dd id="pack-cost"></dd></div>
+<div id="shipping-budget" hidden><dt>Закупка коробок и рулонов на партию</dt><dd id="shipping-cost"></dd></div>
+<div><dt>Оплата труда на принятый подарок</dt><dd id="labor-unit"></dd></div>
+</dl></details>
+<details class="fold"><summary>Скачать или распечатать отчёт</summary><button class="outline" id="csv">Скачать CSV</button> <button class="outline" id="print">Печать / PDF</button></details>
+</aside></div></main><dl id="print-report"></dl></body></html>

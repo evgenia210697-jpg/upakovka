@@ -6,19 +6,9 @@ const money = (value) => currency.format(value);
 const round = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 const item = (name = '', count = 1, price = 0) => ({ name, count, price });
 const worker = (name = '') => ({ name, pace: 0, plan: 0, actual: 0, defects: 0, rate: 0, over: 0, quality: 0, threshold: 98 });
-const demo = {
-  project: 'Уютный вечер',
-  quantity: 120,
-  items: [item('Подарочная коробка', 1, 180), item('Ароматическая свеча', 1, 390), item('Бумажный наполнитель', 1, 45), item('Лента', 1, 35)],
-  workers: [
-    { ...worker('Анна'), pace: 24, plan: 60, actual: 65, defects: 1, rate: 80, over: 25, quality: 10 },
-    { ...worker('Мария'), pace: 18, plan: 50, actual: 55, defects: 0, rate: 80, over: 25, quality: 10 },
-  ],
-};
-
-let currentId = loadProjects(demo);
+let currentId = loadProjects();
 let state = projects.get(currentId);
-const tabs = ['gift', 'pack', 'plan', 'team'];
+const tabs = ['gift', 'pack', 'team'];
 let active = 'gift';
 
 function save() {
@@ -41,9 +31,8 @@ function setTab(tab) {
   });
   for (const name of tabs) byId(`${name}-panel`).hidden = name !== active;
   const next = byId('next');
-  next.innerHTML = active === 'gift' ? `К упаковке ${icon('arrow')}`
-    : active === 'pack' ? `К плану сборки ${icon('arrow')}`
-    : active === 'plan' ? `К расчёту зарплаты ${icon('arrow')}` : `К составу подарка ${icon('arrow')}`;
+  const labels = { gift: 'Далее · Упаковка', pack: 'Далее · Команда', team: 'Посмотреть итог' };
+  next.innerHTML = labels[tab] + ' ' + icon('arrow');
 }
 
 function inputFor(record, property, { min, max, step = 1, label, placeholder, limit = 100 } = {}, onChange = update) {
@@ -127,32 +116,17 @@ function renderItems() {
   });
 }
 
-function renderPlanWorkers() {
-  const list = byId('plan-workers');
-  list.replaceChildren();
-  if (!state.workers.length) {
-    list.innerHTML = '<p class="empty">Добавьте упаковщика в разделе «Зарплата и бонусы», чтобы рассчитать срок.</p>';
-  }
-  state.workers.forEach((person, index) => {
-    const label = field(`${person.name.trim() || `Упаковщик ${index + 1}`} · подарков за рабочий день`,
-      inputFor(person, 'pace', { min: 0 }));
-    label.classList.add('plan-row');
-    list.append(label);
-  });
-}
-
 function renderWorkers() {
   const list = byId('workers');
   list.replaceChildren();
-  if (!state.workers.length) list.innerHTML = '<p class="empty">Добавьте упаковщика, чтобы рассчитать оплату.</p>';
+  if (!state.workers.length) list.innerHTML = '<p class="empty">Добавьте первого упаковщика, чтобы рассчитать срок и оплату.</p>';
   state.workers.forEach((person, index) => {
     const row = document.createElement('section');
     row.className = 'worker';
-    row.innerHTML = `<div class="worker-head"><h3>Упаковщик ${index + 1}</h3></div><div class="worker-fields"></div><div class="worker-result" data-worker-total="${index}"></div>`;
+    row.innerHTML = `<div class="worker-head"><h3>Упаковщик ${index + 1}</h3></div><div class="worker-fields"></div><details class="fold"><summary>План, бонусы и качество</summary><div class="bonus-fields worker-fields"></div><p class="muted" data-pay-detail="${index}"></p></details><div class="worker-result" data-worker-total="${index}"></div>`;
     row.querySelector('.worker-head').append(removeButton(`Удалить упаковщика ${index + 1}`, () => {
       state.workers.splice(index, 1);
       renderWorkers();
-      renderPlanWorkers();
       update();
       save();
     }));
@@ -172,11 +146,14 @@ function renderWorkers() {
         numericField(person, timeKey, hourly ? 'Отработано часов' : 'Отработано смен'));
     }
     row.querySelector('.worker-fields').append(
-      field('Имя', inputFor(person, 'name', { placeholder: 'Имя упаковщика' }, renderPlanWorkers)),
+      field('Имя', inputFor(person, 'name', { placeholder: 'Имя упаковщика' })),
+      ...(state.schedule.enabled ? [] : [numericField(person, 'pace', 'Подарков за рабочий день', { step: 1 })]),
       ...payFields,
-      field('План на партию, шт.', inputFor(person, 'plan', { min: 0 })),
       field('Собрано всего, шт.', inputFor(person, 'actual', { min: 0 })),
       field('Не прошло приёмку, шт.', inputFor(person, 'defects', { min: 0 })),
+    );
+    row.querySelector('.bonus-fields').append(
+      field('План на партию, шт.', inputFor(person, 'plan', { min: 0 })),
       field('Бонус за подарок сверх плана, ₽', inputFor(person, 'over', { min: 0, step: 0.01 })),
       field('Надбавка за качество, % от базы', inputFor(person, 'quality', { min: 0, max: 1000, step: 0.01 })),
       field('Минимальная доля приёмки, %', inputFor(person, 'threshold', { min: 0, max: 100, step: 0.01 })),
@@ -210,7 +187,9 @@ function update() {
     payroll += pay.total;
     accepted += pay.accepted;
     const result = document.querySelector(`[data-worker-total="${index}"]`);
-    result.innerHTML = `Принято: ${number.format(pay.accepted)} из ${number.format(person.actual)} · качество: ${person.actual ? number.format(pay.qualityPercent) + '%' : '—'} · сверх плана: ${person.plan ? number.format(pay.excess) : 'план не задан'}<br>База: ${money(pay.base)} · за план: ${money(pay.over)} · за качество: ${money(pay.quality)}<br><strong>К выплате: ${money(pay.total)}</strong>`;
+    result.textContent = `К выплате — ${money(pay.total)} · принято ${number.format(pay.accepted)} шт.`;
+    document.querySelector(`[data-pay-detail="${index}"]`).textContent =
+      `База ${money(pay.base)} · сверх плана ${pay.excess} шт., бонус ${money(pay.over)} · качество ${number.format(pay.qualityPercent)}%, надбавка ${money(pay.quality)}.`;
     if (person.defects > person.actual) result.append(document.createElement('br'), 'Проверьте ввод: непринятых больше, чем собрано.');
   });
 
@@ -248,9 +227,16 @@ function update() {
   if (ship && !ship.valid) {
     for (const id of ['unit','materials','total']) byId(id).textContent = 'Проверьте раскрой';
   }
-  byId('plan-note').textContent = pace
-    ? `Общий темп — ${number.format(pace)} шт. в день. Делим размер партии на общий темп и округляем вверх. Расчёт предполагает, что команда работает одновременно.`
-    : state.schedule.enabled ? 'Проверьте длительность операций и смены, затем добавьте упаковщиков в разделе зарплаты.' : 'Укажите дневной темп хотя бы одного упаковщика. Нулевой темп исключает участника из расчёта срока.';
+  if (ship) {
+    const fits = ship.valid && ship.after.every(gap => gap >= 0);
+    const wide = ship.valid && state.shipping.rollWidth >= ship.gift[0] + ship.gift[2];
+    byId('shipping-short').textContent = ship.valid
+      ? `${fits ? 'Подарок помещается по габаритам' : 'Подарок не помещается в короб'}. ${wide ? '' : 'Не хватает ширины для подгиба. '}На заказ — ${ship.rolls} рул., ${money(shippingCost)} с коробками.`
+      : 'Проверьте размеры и длину рулона в настройках плёнки.';
+  }
+  byId('schedule-detail').querySelector('summary').textContent = state.schedule.enabled
+    ? 'Планирование по операциям · включено' : 'Планирование по операциям';
+
 }
 
 function renderProject() {
@@ -265,7 +251,6 @@ function renderProject() {
   byId('quantity').replaceWith(batch);
   renderItems();
   renderWorkers();
-  renderPlanWorkers();
   renderPackaging();
   renderShipping();
   renderSchedule();
@@ -274,7 +259,12 @@ function renderProject() {
 document.querySelectorAll('[data-tab]').forEach((button) =>
   button.addEventListener('click', () => setTab(button.dataset.tab)));
 byId('next').addEventListener('click', () => {
-  const next = tabs[(tabs.indexOf(active) + 1) % tabs.length];
+  if (active === 'team') {
+    byId('summary').focus();
+    byId('summary').scrollIntoView({ block: 'start' });
+    return;
+  }
+  const next = tabs[tabs.indexOf(active) + 1];
   setTab(next);
   document.querySelector(`[data-tab="${next}"]`).focus();
 });
@@ -288,7 +278,6 @@ byId('add-item').addEventListener('click', () => {
 byId('add-worker').addEventListener('click', () => {
   state.workers.push(worker());
   renderWorkers();
-  renderPlanWorkers();
   update();
   save();
   byId('workers').lastElementChild.querySelector('input').focus();
