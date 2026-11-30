@@ -18,7 +18,18 @@ function validatedProject(data) {
     || !box.materials.every(x => x && Object.hasOwn(materialTypes, x.type) && ['factor','reserve','price'].every(k => numeric(x[k])))) {
     throw new Error('Некорректные данные упаковки');
   }
-  return { project: data.project, quantity: data.quantity, items: data.items, workers: data.workers, box };
+  const schedule = data.schedule ?? defaultSchedule();
+  if (typeof schedule.enabled !== 'boolean' || !['hours','pause','efficiency','deadline'].every(k => numeric(schedule[k]))
+    || !Array.isArray(schedule.stages) || !schedule.stages.every(s => named(s) && numeric(s.minutes))) throw new Error('Некорректные операции');
+  for (const config of [data.shipping, data.savedShipping]) {
+    if (config != null && !Object.keys(defaultShipping()).every(k => numeric(config[k]))) throw new Error('Некорректный раскрой');
+  }
+  for (const person of data.workers) {
+    if (!['piece','hour','shift'].includes(person.mode ?? 'piece') ||
+      !['hourRate','shiftRate','hours','shifts'].every(k => numeric(person[k] ?? 0))) throw new Error('Некорректная оплата');
+  }
+  return { project: data.project, quantity: data.quantity, items: data.items, workers: data.workers, box,
+    schedule, shipping: data.shipping ?? null, savedShipping: data.savedShipping ?? null };
 }
 
 function loadProjects(example) {
@@ -62,7 +73,7 @@ function bindProjects() {
     const name = prompt('Название нового проекта', 'Новый проект');
     if (!name?.trim()) return;
     const id = crypto.randomUUID();
-    projects.set(id, { project: name.trim(), quantity: 1, items: [], workers: [], box: newBox() });
+    projects.set(id, { project: name.trim(), quantity: 1, items: [], workers: [], box: newBox(), schedule: defaultSchedule() });
     openProject(id);
   };
   byId('export').onclick = () => {

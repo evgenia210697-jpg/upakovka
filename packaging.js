@@ -52,6 +52,10 @@ function packagingTotal() {
   let total = 0;
   const results = byId('pack-lines').querySelectorAll('.worker-result');
   state.box.materials.forEach((line, index) => {
+    if (state.shipping && line.type === 'bubble') {
+      results[index].textContent = 'Плёнка учтена в расчёте целых рулонов.';
+      return;
+    }
     const usage = materialUsage(state.box, line);
     const unit = materialTypes[line.type].unit;
     const cost = round(usage * line.price);

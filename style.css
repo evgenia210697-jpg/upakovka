@@ -33,3 +33,12 @@ select{font:inherit;color:inherit;background:white;border:1px solid var(--line);
   .projects .outline{margin:0}.dimensions{gap:5px}.dimensions input{padding-inline:6px}
 }
 @media(max-width:380px){.worker-fields{grid-template-columns:1fr}.brand{max-width:165px}.hero-copy{max-width:90%}}
+.workshop{padding:16px;border:1px solid var(--line);border-radius:14px;margin:18px 0}
+.workshop p{color:var(--muted);font-size:14px;line-height:1.5}
+.workshop dl,.workshop .worker-fields{margin-top:16px}
+.stage-row{display:grid;grid-template-columns:2fr 1fr auto;align-items:end;gap:8px;margin:8px 0}
+.mode{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.mode input{width:20px;height:20px;min-height:0;accent-color:var(--leaf)}
+#shipping-budget[hidden],#print-report{display:none}
+@media(max-width:500px){.workshop{padding:12px}.stage-row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}.workshop dl>div{display:grid;gap:3px}.workshop dd{text-align:left}}
+@media print{body{background:white}.top,main{display:none}#print-report{display:grid;color:black;margin:16px;font-size:12pt}#print-report div{break-inside:avoid;padding-bottom:4px;border-bottom:1px solid #ddd}}

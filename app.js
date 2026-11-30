@@ -156,9 +156,24 @@ function renderWorkers() {
       update();
       save();
     }));
+    const mode = document.createElement('select');
+    for (const [id, title] of [['piece','Сдельная'], ['hour','Почасовая'], ['shift','Посменная']]) mode.add(new Option(title, id));
+    mode.value = person.mode ?? 'piece';
+    mode.onchange = () => { person.mode = mode.value; renderWorkers(); update(); save(); };
+    const payFields = [field('Вид оплаты', mode)];
+    if (mode.value === 'piece') payFields.push(numericField(person, 'rate', 'Ставка за принятый подарок, ₽'));
+    else {
+      const hourly = mode.value === 'hour';
+      const timeKey = hourly ? 'hours' : 'shifts';
+      const rateKey = hourly ? 'hourRate' : 'shiftRate';
+      person[timeKey] ??= 0;
+      person[rateKey] ??= 0;
+      payFields.push(numericField(person, rateKey, hourly ? 'Ставка за час, ₽' : 'Ставка за смену, ₽'),
+        numericField(person, timeKey, hourly ? 'Отработано часов' : 'Отработано смен'));
+    }
     row.querySelector('.worker-fields').append(
       field('Имя', inputFor(person, 'name', { placeholder: 'Имя упаковщика' }, renderPlanWorkers)),
-      field('Ставка за принятый подарок, ₽', inputFor(person, 'rate', { min: 0, step: 0.01 })),
+      ...payFields,
       field('План на партию, шт.', inputFor(person, 'plan', { min: 0 })),
       field('Собрано всего, шт.', inputFor(person, 'actual', { min: 0 })),
       field('Не прошло приёмку, шт.', inputFor(person, 'defects', { min: 0 })),
@@ -174,9 +189,10 @@ function payFor(person) {
   const accepted = Math.max(0, person.actual - person.defects);
   const qualityPercent = person.actual ? accepted / person.actual * 100 : 0;
   const excess = person.plan > 0 ? Math.max(0, accepted - person.plan) : 0;
-  const base = round(accepted * person.rate);
+  const base = person.mode === 'hour' ? round(person.hours * person.hourRate)
+    : person.mode === 'shift' ? round(person.shifts * person.shiftRate) : round(accepted * person.rate);
   const over = round(excess * person.over);
-  const quality = qualityPercent >= person.threshold ? round(base * person.quality / 100) : 0;
+  const quality = person.actual > 0 && qualityPercent >= person.threshold ? round(base * person.quality / 100) : 0;
   return { accepted, qualityPercent, excess, base, over, quality, total: round(base + over + quality) };
 }
 
@@ -198,7 +214,14 @@ function update() {
     if (person.defects > person.actual) result.append(document.createElement('br'), 'Проверьте ввод: непринятых больше, чем собрано.');
   });
 
-  const pace = state.workers.reduce((sum, person) => sum + person.pace, 0);
+  const shift = shiftEstimate(state.schedule);
+  showRows('shift-results', [
+    ['Время операций на подарок', number.format(shift.minutes) + ' мин'],
+    ['Один упаковщик за смену', shift.capacity + ' шт.'],
+    ['Команда за смену (' + state.workers.length + ' чел.)', shift.team + ' шт.'],
+    ['Нужно упаковщиков к сроку', shift.required === null ? 'Укажите время операций, рабочее время и срок' : shift.required + ' чел.']
+  ]);
+  const pace = state.schedule.enabled ? shift.team : state.workers.reduce((sum, person) => sum + person.pace, 0);
   const days = state.quantity ? (pace ? Math.ceil(state.quantity / pace) : null) : 0;
   const remaining = Math.max(0, state.quantity - accepted);
   const progress = byId('batch-progress');
@@ -208,17 +231,26 @@ function update() {
   byId('progress-note').textContent = state.quantity === 0 ? 'Укажите размер партии.'
     : remaining === 0 ? 'Партия собрана.'
       : `Осталось ${number.format(remaining)} шт.${pace ? ` · ${number.format(Math.ceil(remaining / pace))} раб. дн. при текущем темпе` : ''}`;
-  const materials = round(round(unit) * state.quantity);
+  const ship = state.shipping && shippingEstimate(state.box, state.shipping, state.quantity);
+  const shippingCost = ship?.valid ? ship.cost : 0;
+  byId('shipping-budget').hidden = !ship;
+  byId('shipping-cost').textContent = ship && !ship.valid ? 'Требуется расчёт' : money(shippingCost);
+  showRows('shipping-results', ship ? shippingLines(ship) : []);
+  const materials = round(round(unit) * state.quantity + shippingCost);
+  byId('labor-unit').textContent = accepted ? money(payroll / accepted) : 'Пока нет принятых подарков';
   byId('summary-project').textContent = state.project.trim() || 'Набор без названия';
-  byId('unit').textContent = money(round(unit));
+  byId('unit').textContent = state.quantity ? money(materials / state.quantity) : money(round(unit));
   byId('batch').textContent = `${number.format(state.quantity)} шт.`;
   byId('materials').textContent = money(materials);
   byId('days').textContent = days === null ? 'Укажите темп' : `${number.format(days)} раб. дн.`;
   byId('pay').textContent = money(round(payroll));
   byId('total').textContent = money(round(materials + payroll));
+  if (ship && !ship.valid) {
+    for (const id of ['unit','materials','total']) byId(id).textContent = 'Проверьте раскрой';
+  }
   byId('plan-note').textContent = pace
     ? `Общий темп — ${number.format(pace)} шт. в день. Делим размер партии на общий темп и округляем вверх. Расчёт предполагает, что команда работает одновременно.`
-    : 'Укажите дневной темп хотя бы одного упаковщика. Нулевой темп исключает участника из расчёта срока.';
+    : state.schedule.enabled ? 'Проверьте длительность операций и смены, затем добавьте упаковщиков в разделе зарплаты.' : 'Укажите дневной темп хотя бы одного упаковщика. Нулевой темп исключает участника из расчёта срока.';
 }
 
 function renderProject() {
@@ -235,6 +267,8 @@ function renderProject() {
   renderWorkers();
   renderPlanWorkers();
   renderPackaging();
+  renderShipping();
+  renderSchedule();
   update();
 }
 document.querySelectorAll('[data-tab]').forEach((button) =>
@@ -261,4 +295,5 @@ byId('add-worker').addEventListener('click', () => {
 });
 bindProjects();
 bindPackaging();
+bindWorkshop();
 openProject(currentId);

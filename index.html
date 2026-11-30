@@ -7,6 +7,7 @@
 <title>Конструктор подарков (Расчёт стоимости, процессов сборки и оплаты труда)</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="packaging.js"></script>
+<script defer src="workshop.js"></script>
 <script defer src="projects.js"></script>
 <script defer src="app.js"></script>
 </head>
@@ -51,9 +52,21 @@
 </section>
 <section class="card" id="pack-panel" hidden>
 <div class="section-head"><span class="tile purple"><svg><use href="#gift"/></svg></span><div><h2>Упаковочные материалы</h2><p>Укажите размеры одной коробки и добавьте материалы для расчёта.</p></div></div>
-<div id="dimensions" class="dimensions"></div>
+<h3>Подарочная коробка · наружные размеры</h3><div id="dimensions" class="dimensions"></div>
 <p class="hint">Расход ориентировочный. Запас учитывает нахлёст и обрезки. Учитывайте каждый материал один раз — здесь или в составе подарка.</p>
-<div id="pack-lines"></div>
+<section class="workshop">
+<h3>Транспортный короб и раскрой плёнки</h3>
+<p>Сравните коробки по размеру и узнайте, сколько целых рулонов купить на партию.</p>
+<button class="outline" id="shipping-toggle"></button>
+<div id="shipping-body" hidden>
+<button class="outline" id="use-dimensions">Подставить размеры из примера №18947</button>
+<p>В примере подарок 355 × 255 × 100 мм, короб №18947 (П-32, 6 мм) внутри 380 × 280 × 120 мм. Для плёнки с пузырьком 10 мм укажите фактическую толщину за один оборот.</p>
+<div id="shipping-fields" class="worker-fields"></div>
+<p>Отрез охватывает ширину и высоту подарка, ширина рулона идёт вдоль длины. Размеры транспортного короба вводите внутренние. Число слоёв в самой плёнке уже учтено в её толщине.</p>
+<dl id="shipping-results"></dl>
+<p>Цены добавляются в бюджет. Если коробка уже есть в составе подарка, оставьте её цену здесь равной нулю. При закупке рулонов отдельная строка пузырчатой плёнки по площади исключается из суммы.</p>
+</div></section>
+<h3>Дополнительные материалы</h3><div id="pack-lines"></div>
 <label class="field">Материал<select id="material"></select></label><button id="add-material" class="outline">Добавить материал</button>
 </section>
 <section class="card" id="plan-panel" hidden>
@@ -64,12 +77,15 @@
 <progress id="batch-progress" value="0" max="1"></progress>
 <p id="progress-note"></p>
 </div>
-<div id="plan-workers"></div>
+<section class="workshop">
+<label class="mode"><input id="stage-mode" type="checkbox">Рассчитать темп по операциям и смене</label>
+<div id="stage-body" hidden><p>Укажите время на один подарок. Расчёт предполагает, что каждый упаковщик выполняет все операции за смену. Состав команды задаётся в разделе зарплаты.</p><div id="stages"></div><button class="outline" id="add-stage">Добавить операцию</button><div class="worker-fields" id="shift-fields"></div><dl id="shift-results"></dl></div>
+</section><div id="plan-workers"></div>
 <div class="hint" id="plan-note"></div>
 </section>
 <section class="card" id="team-panel" hidden>
 <div class="section-head"><span class="tile purple"><svg><use href="#people"/></svg></span><div><h2>Зарплата и бонусы</h2><p>Укажите план, фактическую выработку и условия оплаты для каждого.</p></div></div>
-<p class="hint team-hint">Оплата начисляется за принятые подарки. Бонус за перевыполнение — за каждую принятую штуку сверх плана. Надбавка за качество начисляется на базовую оплату при достижении указанной доли приёмки.</p>
+<p class="hint team-hint">Выберите базу оплаты каждого упаковщика: принятые подарки, отработанные часы или смены. Бонус за перевыполнение — за каждую принятую штуку сверх плана. Надбавка за качество начисляется на базовую оплату при достижении указанной доли приёмки.</p>
 <div id="workers"></div>
 <button class="outline" id="add-worker"><svg><use href="#plus"/></svg>Добавить упаковщика</button>
 </section>
@@ -82,15 +98,18 @@
 <div><dt>В том числе упаковка по размерам</dt><dd id="pack-cost"></dd></div>
 <div><dt>Размер партии</dt><dd id="batch"></dd></div>
 <div><dt>Материалы на партию</dt><dd id="materials"></dd></div>
+<div id="shipping-budget" hidden><dt>В том числе закупка коробок и рулонов</dt><dd id="shipping-cost"></dd></div>
 <div><dt>Срок сборки</dt><dd id="days"></dd></div>
 <div><dt>Оплата команды по факту</dt><dd id="pay"></dd></div>
 </dl>
+<dl><div><dt>Оплата труда на принятый подарок</dt><dd id="labor-unit"></dd></div></dl>
 <div class="total"><span>Расходы по расчёту</span><strong id="total"></strong></div>
+<button class="outline" id="csv">Скачать CSV</button> <button class="outline" id="print">Печать / PDF</button>
 <button class="primary" id="next">К плану сборки <svg><use href="#arrow"/></svg></button>
 </section>
 <div class="hint sidebar-hint"><svg><use href="#info"/></svg><span>Сумма включает материалы на всю партию и оплату по введённой выработке. Для предварительной оценки можно указать ожидаемый выпуск.</span></div>
 </aside>
 </div>
-</main>
+</main><dl id="print-report"></dl>
 </body>
 </html>
